@@ -16,3 +16,7 @@ Status: initial candidate v1. This is the specification for command-line tooling
 Requirements labeled MUST describe the candidate contract, not evidence of adoption. The manifest/projector and generic extension behavior are grounded in launcher commit [7e09d18](https://github.com/atto-lang/atto-cli/commit/7e09d18a458210896627ecb0efac2f2a845563e1). New conventions reflect the owner-requested layout. Unknown or unimplemented functionality remains explicit. Repository descriptions and manifests are not proof of release qualification.
 
 Follow [organization governance](https://github.com/atto-lang/.github/blob/main/AGENTS.md).
+
+## Candidate MCP inventory v1
+
+[Manifest v1](spec/mcp-manifest-v1.md) and [JSON Schema](schema/mcp-manifest-v1.schema.json) standardize non-authorizing repository inventory. The older proposal is retained as historical context.

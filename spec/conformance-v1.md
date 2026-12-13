@@ -27,3 +27,22 @@ These classes do not substitute for each other. Record scope and missing evidenc
 ## Check-specific evidence
 
 Use [check verdicts](check-verdict-v1.md) and qualify the actual compiler adapter with an accepted fixture, a demonstrated source rejection, and missing or abnormal backend evidence. A valid source plus a rejected unsupported profile is not a source-rejection parity result. A check transport is not execution of a compiled guest.
+
+## Full interface layout profile
+
+The companion layout gate checks repository paths, Cargo manifest shape, canonical CLI target, strict inventory fields, and absence of flat CLI source paths. Tests cover missing paths, empty manifests, mismatched binary names, unknown metadata keys and executable declarations for reserved interfaces. It takes an explicit local checkout and does not discover or execute components. An interface inventory pass is not an operation test.
+
+For build, run, gen and test, use the public launcher candidate [shared command gate](https://github.com/atto-lang/atto-cli/pull/67) to exercise existing command regression suites and managed clean-cache fixtures. This host/fixture evidence must remain distinct from real component release and backend guest execution. The expanded diagnostic matrix [candidate](https://github.com/atto-lang/atto-cli-conformance/pull/2) requires all selected backend jobs; a compiler build failure is not a passed diagnostic case or an unsupported profile.
+
+The full-profile gate is implemented in Rust in conformance #3. Command catalog tests must verify actual parser membership, executable mapping and literal argument forwarding, including --help, --, empty and space-containing arguments. Independently qualify managed installation, explicit override failure, missing component and actual child status; fixture process evidence remains distinct from a real release or backend operation. The launcher command catalog candidate #42 and Python doctor retirement #69 require exact-head qualification before adoption.
+
+## Mandatory Rust-only CLI qualification
+
+This gate applies to the canonical launcher, every official user-facing command and subcommand, standalone component binaries, compatibility aliases, installers and every shipped helper required to perform those operations. A Rust entrypoint that delegates its actual CLI implementation to Python (including embedded interpreters, Python extensions that require the interpreter, shell-mediated Python, pip/pipx/uv execution of Python CLI packages or a required virtual environment) is nonconforming. An optional user-selected workload written in Python is not an Atto CLI implementation. Do not remove historical prototypes until equivalent Rust behavior has been qualified; do not ship them as fallback routes.
+
+For each supported release target, require both:
+
+1. Source and packaging inspection tied to the exact commit/tree and release artifact: identify the Cargo binary target, CLI implementation and required helper closure; inspect distribution recipes, entrypoints, interpreter dependencies and dispatch/fallback paths. Do not infer compliance from a .rs filename, Cargo manifest, binary header or language statistic.
+2. Run real direct and launcher-mediated operations in a clean environment without Python/pip/pipx/uv or preinstalled CLI components. Exercise first installation, cached/offline operation, aliases, success and meaningful failures with exact release artifacts; record process dependency evidence, stdout/stderr, exit status and expected effects. A deliberately Python-dependent fixture must fail the qualification gate even when its outer launcher is Rust. A Rust-only positive fixture must pass. Missing evidence, a scaffold, or an unexercised supported route is NOT_EXECUTED, never a pass. Report unsupported operations explicitly.
+
+Maintain coverage for build, deploy, run, debug, debugger, index, profile, coverage, check, test, gen, format, lsp, doctor, env, venv, replay, borrow-check, toolchain and every additional catalog entry. Preserve command names and existing aliases. Inspect both backend-neutral CLI behavior and separately declared backend operation evidence. This is a release requirement, not a claim of implementation or an authorization to relax any broader organization-wide Rust tooling policy.
