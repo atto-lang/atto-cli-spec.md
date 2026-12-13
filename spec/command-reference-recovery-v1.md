@@ -170,3 +170,45 @@ The following is an additional parser-source audit, not cross-backend qualificat
 A portable diagnostic-profile name appearing in a parser is not proof of identical semantics, accepted source coverage or transport parity. Qualification must execute accepted, rejected, unsupported, malformed and missing-input cases using each exact compiler. Explicitly separate Wasm execution host identity.
 
 [atto-help.rs #1](https://github.com/atto-lang/atto-help.rs/pull/1) is a candidate offline Rust consumer of the recovered launcher command registry (20 entries, explicit source/extension/proposal status). It does not yet consume generated canonical metadata or register atto help. No compiler binaries executed in this source inspection.
+
+## Repository-local v1 synchronization (2026-12-13)
+
+The following 33 component, launcher, core and conformance README candidates now pin the merged spec revision `35de2dfed406db2ad4b74a78ce99ae7b6ff81362`. These are proposed documentation changes, not merged or qualified releases. The separate [layout/inventory PR #5](https://github.com/atto-lang/atto-cli-spec.md/pull/5) already adds format, replay and standalone doctor; do not duplicate its command inventory changes here. Existing detailed CLI reference PRs listed above are complementary (README pointers versus full reference). Build/run README-only duplicates #2 were closed after the pinned links were integrated into the corresponding #1 extraction PRs. Replay and doctor changes were integrated into existing layout drafts.
+
+| Repository | Documentation integration candidate |
+|---|---|
+| atto-cli | [#71](https://github.com/atto-lang/atto-cli/pull/71) |
+| atto-build.rs | [#1](https://github.com/atto-lang/atto-build.rs/pull/1) |
+| atto-run.rs | [#1](https://github.com/atto-lang/atto-run.rs/pull/1) |
+| atto-check.rs | [#3](https://github.com/atto-lang/atto-check.rs/pull/3) |
+| atto-deploy.rs | [#4](https://github.com/atto-lang/atto-deploy.rs/pull/4) |
+| atto-test.rs | [#22](https://github.com/atto-lang/atto-test.rs/pull/22) |
+| atto-format.rs | [#126](https://github.com/atto-lang/atto-format.rs/pull/126) |
+| atto-index.rs | [#187](https://github.com/atto-lang/atto-index.rs/pull/187) |
+| atto-coverage.rs | [#44](https://github.com/atto-lang/atto-coverage.rs/pull/44) |
+| atto-debugger.rs | [#17](https://github.com/atto-lang/atto-debugger.rs/pull/17) |
+| atto-gen.rs | [#3](https://github.com/atto-lang/atto-gen.rs/pull/3) |
+| atto-venv.rs | [#3](https://github.com/atto-lang/atto-venv.rs/pull/3) |
+| atto-borrow-checker.rs | [#119](https://github.com/atto-lang/atto-borrow-checker.rs/pull/119) |
+| atto-lsp.rs | [#3](https://github.com/atto-lang/atto-lsp.rs/pull/3) |
+| atto-cli-core.rs | [#4](https://github.com/atto-lang/atto-cli-core.rs/pull/4) |
+| atto-cli-conformance | [#4](https://github.com/atto-lang/atto-cli-conformance/pull/4) |
+| atto-profiler.rs | [#30](https://github.com/atto-lang/atto-profiler.rs/pull/30) |
+| atto-tracer.rs | [#4](https://github.com/atto-lang/atto-tracer.rs/pull/4) |
+| atto-replay.rs | [#7](https://github.com/atto-lang/atto-replay.rs/pull/7) |
+| atto-mutator.rs | [#3](https://github.com/atto-lang/atto-mutator.rs/pull/3) |
+| atto-testgen.rs | [#4](https://github.com/atto-lang/atto-testgen.rs/pull/4) |
+| atto-bisect.rs | [#3](https://github.com/atto-lang/atto-bisect.rs/pull/3) |
+| atto-sanitizer.rs | [#4](https://github.com/atto-lang/atto-sanitizer.rs/pull/4) |
+| atto-bindgen.rs | [#3](https://github.com/atto-lang/atto-bindgen.rs/pull/3) |
+| atto-repl.rs | [#3](https://github.com/atto-lang/atto-repl.rs/pull/3) |
+| atto-package.rs | [#3](https://github.com/atto-lang/atto-package.rs/pull/3) |
+| atto-migrate.rs | [#3](https://github.com/atto-lang/atto-migrate.rs/pull/3) |
+| atto-doctor.rs | [#4](https://github.com/atto-lang/atto-doctor.rs/pull/4) |
+| atto-verifier.rs | [#4](https://github.com/atto-lang/atto-verifier.rs/pull/4) |
+| atto-contracts.rs | [#5](https://github.com/atto-lang/atto-contracts.rs/pull/5) |
+| atto-diff.rs | [#3](https://github.com/atto-lang/atto-diff.rs/pull/3) |
+| atto-inspector.rs | [#3](https://github.com/atto-lang/atto-inspector.rs/pull/3) |
+| atto-reducer.rs | [#3](https://github.com/atto-lang/atto-reducer.rs/pull/3) |
+
+Still required: full parser and real binary help audit, exact flag/default/exit schemas, actual component install/dispatch qualification, compiler-facing CLI audit and documentation drift automation. No executable CI or release qualification is claimed by this synchronization.
