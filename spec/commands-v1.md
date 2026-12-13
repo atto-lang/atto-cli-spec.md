@@ -13,15 +13,18 @@ Inventory is grounded in the launcher baseline, not a promise of current operati
 | index | managed or local extension | atto-index.rs |
 | coverage | managed or local extension | atto-coverage.rs |
 | debugger | capture analysis extension | atto-debugger.rs |
-| debug | separate proposed integration | atto-debugger.rs |
-| env | separate proposed integration | atto-venv.rs |
-| venv | proposed canonical virtual environment command | atto-venv.rs |
+| debug | managed or local extension, delegates to `atto-debug` | atto-debug.rs |
+| env | local delegation to `atto-env` | atto-venv.rs (existing environment manager) |
+| venv | visible alias of `env`, not a separate managed component | atto-venv.rs |
+| develop | local delegation to `atto-env`, prepending `develop` | atto-venv.rs |
 | borrow-check | built-in orchestration | atto-borrow-checker.rs |
 | lsp | built-in | atto-lsp.rs |
-| format | standalone formatter; legacy oresfmt/oreslang-format | atto-format.rs |
-| replay | standalone saved-trace comparison | atto-replay.rs |
+| format | managed or local extension to `atto-format`; legacy oresfmt/oreslang-format | atto-format.rs |
+| replay | managed or local extension to `atto-replay`; saved-trace comparison | atto-replay.rs |
 | doctor | launcher built-in; separate standalone probe | atto-doctor.rs (probe), atto-cli (launcher) |
-| help, version, toolchain | launcher | atto-cli |
+| help, version, toolchain, commands | launcher | atto-cli |
+
+Source observation: launcher parser blob `f337deda30c75985cfae6f1cec9907b3109e76d7` declares 21 canonical routes plus the visible `venv` alias. The 25-row usage registry `51dcf14c30180123cc4347c12b93f45eaf65f55b` has exactly those 22 observed names and three proposals; it matches the pinned help candidate byte-for-byte. This establishes static route membership, not release availability or executable qualification.
 
 Intended names are migration targets, not confirmation that every repository has been renamed. Preserve `atto-env` and other existing compatibility names until a migration is qualified. Keep `atto test --fuzz` and `atto test --race` within the test command; availability must be demonstrated on each backend. Do not turn absent support into a successful no-op.
 
