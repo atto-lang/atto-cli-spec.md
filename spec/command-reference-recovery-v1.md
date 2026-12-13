@@ -92,3 +92,29 @@ atto test --race --deadlock --trace OFFLINE.jsonl
 Help also accepts -h/--help; mode-specific parsers and defaults require further audit. Uninstrumented runtime race/deadlock exits 2 inconclusive; logical model is host-only. The source help supersedes the earlier historical classification of seed/cases/deadlock as merely proposed, but does not prove all combinations work.
 
 Formatter source (src/cli_main.rs blob b218063033c971727f800670e9eeea220c87cb8d): current binaries oresfmt and oreslang-format; mutually exclusive --dry-run (default), --write, --check, --stdout, --analyze; --insert-mtd, --ok-to-mod-dirty-files, --ok-to-mod-untracked-files, --ok-to-mod-outside-git, -h/--help, -V/--version. Safety overrides require write; insert-mtd conflicts with analyze; stdout requires one filesystem file; write/analyze reject stdin. ORESLANG_BIN selects analyzer. atto-format alias is candidate [#124](https://github.com/atto-lang/atto-format.rs/pull/124); no main launcher format route. See local reference for exact constraints.
+
+## Additional standalone tooling README audit
+
+These are the existing README examples (not launcher registration or complete parser audits). Each repository below already documents a runnable local reference invocation. No undocumented flags are assumed absent. Maintain those examples and extract the actual parser before adding aliases or changing defaults.
+
+| Repository | Documented invocation / parameters | Scope |
+|---|---|---|
+| [atto-tracer.rs](https://github.com/atto-lang/atto-tracer.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | saved causality trace to DOT |
+| [atto-replay.rs](https://github.com/atto-lang/atto-replay.rs/blob/main/README.md) | cargo run --locked -- EXPECTED.tsv OBSERVED.tsv | saved transcript comparison, 0 match/1 divergence/2 invalid |
+| [atto-mutator.rs](https://github.com/atto-lang/atto-mutator.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | declared comparison mutation only |
+| [atto-testgen.rs](https://github.com/atto-lang/atto-testgen.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | declared integer boundary tests |
+| [atto-bisect.rs](https://github.com/atto-lang/atto-bisect.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | next historical probe, no Git mutation |
+| [atto-sanitizer.rs](https://github.com/atto-lang/atto-sanitizer.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | saved owner-event checker |
+| [atto-bindgen.rs](https://github.com/atto-lang/atto-bindgen.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | Rust C ABI declarations |
+| [atto-repl.rs](https://github.com/atto-lang/atto-repl.rs/blob/main/README.md) | cargo run --locked [< examples/input.txt] | integer session evaluator |
+| [atto-package.rs](https://github.com/atto-lang/atto-package.rs/blob/main/README.md) | cargo run --locked -- MANIFEST </dev/null | local entrypoint validation, not dependency resolution |
+| [atto-migrate.rs](https://github.com/atto-lang/atto-migrate.rs/blob/main/README.md) | cargo run --locked -- OLD NEW < INPUT | lexical identifier rewrite to stdout |
+| [atto-doctor.rs](https://github.com/atto-lang/atto-doctor.rs/blob/main/README.md) | cargo run --locked -- --cli PATH; ORESLANG_COMPILER_JAR, ORESLANG_COMPILER, PATH | file-availability probe, no backend execution |
+| [atto-verifier.rs](https://github.com/atto-lang/atto-verifier.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | bounded affine interval invariant |
+| [atto-contracts.rs](https://github.com/atto-lang/atto-contracts.rs/blob/main/README.md) | cargo run --locked -- BASELINE CANDIDATE | interval compatibility; 0 match/1 incompatible/2 invalid |
+| [atto-diff.rs](https://github.com/atto-lang/atto-diff.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | saved semantic symbol comparison |
+| [atto-inspector.rs](https://github.com/atto-lang/atto-inspector.rs/blob/main/README.md) | cargo run --locked < examples/input.txt | saved actor mailbox snapshot |
+| [atto-reducer.rs](https://github.com/atto-lang/atto-reducer.rs/blob/main/README.md) | cargo run --locked -- MARKER < INPUT | literal-substring fixture reduction |
+| [atto-stack-cli](https://github.com/atto-lang/atto-stack-cli/blob/main/README.md) | legacy oreslang-stack init --root DIR --role api/web/infra/lambdas; dev/routes/build --root DIR; generate --kind all [--check] --root DIR; check [--format-check] --root DIR; deploy --root DIR --target oreslang-stack | legacy source CLI; deployment fails closed; Rust migration and Atto command names not qualified |
+
+Build/run component main READMEs are extraction placeholders; existing layout candidates [build #1](https://github.com/atto-lang/atto-build.rs/pull/1) and [run #1](https://github.com/atto-lang/atto-run.rs/pull/1) must preserve launcher behavior. Their per-repo docs are not completed by this inventory.
