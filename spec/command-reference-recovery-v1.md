@@ -118,3 +118,23 @@ These are the existing README examples (not launcher registration or complete pa
 | [atto-stack-cli](https://github.com/atto-lang/atto-stack-cli/blob/main/README.md) | legacy oreslang-stack init --root DIR --role api/web/infra/lambdas; dev/routes/build --root DIR; generate --kind all [--check] --root DIR; check [--format-check] --root DIR; deploy --root DIR --target oreslang-stack | legacy source CLI; deployment fails closed; Rust migration and Atto command names not qualified |
 
 Build/run component main READMEs are extraction placeholders; existing layout candidates [build #1](https://github.com/atto-lang/atto-build.rs/pull/1) and [run #1](https://github.com/atto-lang/atto-run.rs/pull/1) must preserve launcher behavior. Their per-repo docs are not completed by this inventory.
+
+## Compiler and execution-host CLI cross-reference (README pass)
+
+The developer launcher atto and backend compiler attoc are distinct. Actual executable names and flags must be checked separately. Main README inventory below is not exhaustive or executed help evidence.
+
+| Repository | Current README evidence / outstanding work |
+|---|---|
+| [Java](https://github.com/atto-lang/atto-source.java/blob/main/README.md) | naming target and exact-head alias acceptance, full compiler flag inventory not established |
+| [LLVM](https://github.com/atto-lang/atto-source.llvm/blob/main/README.md) | Rust-hosted atto-llvm build, native AOT/actor scripts; full compiler flag inventory outstanding |
+| [Rust](https://github.com/atto-lang/atto-source.rs/blob/main/README.md) | historical oresc FILE OUTPUT, mutually exclusive --release/--strict-aot/--hard-rt, orthogonal --freestanding; hard-rt final admission not established |
+| [.NET](https://github.com/atto-lang/atto-source.net/blob/main/README.md) | naming target and alias acceptance; full compiler flag inventory outstanding |
+| [Forge](https://github.com/atto-lang/atto-source.forge/blob/main/README.md) | forge_scalar --check FILE restricted scalar admission, not full type checker; structured JSONL profile separately in check-verdict-v1 |
+| [JS](https://github.com/atto-lang/atto-source.js/blob/main/README.md) | attoc-js / historical oreslang-jsc, --core-linked, help/version not established; structured JSONL profile separately in check-verdict-v1 |
+| [Wasm host](https://github.com/atto-lang/atto-source.wasm/blob/main/README.md) | node scripts/run-guest.mjs --wasm=PATH --sha256=EXPECTED; execution host, not independent source compiler |
+| [Cranelift](https://github.com/atto-lang/atto-source.cranelift/blob/main/README.md) | cargo run --locked -- run FILE and ir FILE, stage-0 example |
+| [HDL](https://github.com/atto-lang/atto-source.hdl/blob/main/README.md) | full compiler/target CLI inventory outstanding |
+
+Reconcile compiler help, legacy aliases, permissions, scheduler policy, diagnostics, index/coverage emission, output/target profiles and exact backend capability, using real binaries and source-specific tests. Do not force compiler flags into the developer launcher without an explicit forwarding contract.
+
+The two existing build/run PRs now have README option sections based on their exact pinned launcher parser blobs, with no extra PR: [build #1](https://github.com/atto-lang/atto-build.rs/pull/1) (head 0e217afbb13af3feaa0614c7b9e83308ccf367b6), [run #1](https://github.com/atto-lang/atto-run.rs/pull/1) (head a5d554139538f51464a51779a78e597c1ce082c8). Their earlier "per-repo docs not completed" entry is superseded for these bounded parser sections; execution qualification is still pending.
