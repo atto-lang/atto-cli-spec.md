@@ -1,0 +1,25 @@
+# Qualification and conformance v1
+
+## Required acceptance evidence
+
+A layout or manifest check is not an operation test. Every component claiming support MUST exercise its real executable directly and through the launcher with identical frozen inputs and relevant backend/target identity. Compare meaningful stdout/stderr contracts, exit outcome and declared side effects, not just --help. Negative cases include unknown flags, malformed requests, unavailable dependencies and unsupported backend features. Protocol tests MUST ensure diagnostic/progress messages do not corrupt stdout.
+
+For manifest v1 test existing launcher descriptors, omitted legacy optional fields, invalid names and versions, duplicate/unknown keys, ambiguous package kinds, Unix and Windows projections. For generic routing cover every 2 × 3 × 2 recursion/override/catalog combination, local NotFound versus other errors, managed failure without fallback, native argument preservation and actual child exits. The shared core reference tests cover the pure decisions; subprocess, installer, platform and backend behavior require independent executed checks.
+
+## Release qualification
+
+Require exact source commit/tree, resolved toolchain and dependency identities, executed test steps and recorded outcomes. A zero-step, no-runner, skipped or queued job is NOT_EXECUTED, not a pass. When alternate authorized private runners are needed, retain exact tree provenance and preserve required source gates; no public exposure or credentials copied. Do not infer authorization from repository accessibility.
+
+Run the existing release suite against clean caches, first use, offline reuse, corrupt artifacts, concurrent installation and the actual backend operations. A scaffold with help/version only cannot be qualified as its functional command. Do not label an unsupported backend as passing.
+
+## Evidence classes
+
+| Class | What it establishes |
+|---|---|
+| Layout inspection | Required paths and metadata shape |
+| Host contract test | Behavior of the tested library/reference |
+| End-to-end CLI | Executed command behavior on the selected environment |
+| Backend parity | Equivalent declared outcomes on the tested actual backends |
+| Formal evidence | Stated property under explicit model assumptions, with tool result |
+
+These classes do not substitute for each other. Record scope and missing evidence. A future conformance repository SHOULD pin both spec revision and component commits, and use versioned positive/negative fixtures.
