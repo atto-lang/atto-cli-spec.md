@@ -27,3 +27,9 @@ These classes do not substitute for each other. Record scope and missing evidenc
 ## Check-specific evidence
 
 Use [check verdicts](check-verdict-v1.md) and qualify the actual compiler adapter with an accepted fixture, a demonstrated source rejection, and missing or abnormal backend evidence. A valid source plus a rejected unsupported profile is not a source-rejection parity result. A check transport is not execution of a compiled guest.
+
+## Full interface layout profile
+
+The companion layout gate checks repository paths, Cargo manifest shape, canonical CLI target, strict inventory fields, and absence of flat CLI source paths. Tests cover missing paths, empty manifests, mismatched binary names, unknown metadata keys and executable declarations for reserved interfaces. It takes an explicit local checkout and does not discover or execute components. An interface inventory pass is not an operation test.
+
+For build, run, gen and test, use the public launcher candidate [shared command gate](https://github.com/atto-lang/atto-cli/pull/67) to exercise existing command regression suites and managed clean-cache fixtures. This host/fixture evidence must remain distinct from real component release and backend guest execution. The expanded diagnostic matrix [candidate](https://github.com/atto-lang/atto-cli-conformance/pull/2) requires all selected backend jobs; a compiler build failure is not a passed diagnostic case or an unsupported profile.
