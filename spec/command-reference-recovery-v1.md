@@ -66,3 +66,29 @@ Distribution MUST support a small launcher and independently installable Rust co
 For every CLI-owning repo, version a complete command tree (nested commands, aliases, positional cardinality, option types, default/required/repeat rules, conflict/dependency groups, env/config precedence, exit codes, stdout/stderr schemas, backend/target support and side effects). Maintain a README link and pin source/PR provenance for each entry. Unknown options stay explicit. Generate user help and Markdown from Rust parser metadata where possible, and compare the emitted inventory against the spec contract in CI. Exercise direct and launcher-mediated help and meaningful positive/negative operations; no automatic installation/registration of scaffolds. A new or modified flag must have same-PR documentation and a regression. See [conformance](conformance-v1.md).
 
 No CLI binaries or hosted CI executed in this documentation recovery pass. The inventory is partial and needs expansion across every component and compiler CLI.
+
+## Component follow-up: inspected native help and repository-local documentation PRs
+
+- [Launcher #70](https://github.com/atto-lang/atto-cli/pull/70)
+- [Check #2](https://github.com/atto-lang/atto-check.rs/pull/2)
+- [Deploy #3](https://github.com/atto-lang/atto-deploy.rs/pull/3)
+- [Gen #2](https://github.com/atto-lang/atto-gen.rs/pull/2)
+- [Test #21](https://github.com/atto-lang/atto-test.rs/pull/21)
+- [Format #125](https://github.com/atto-lang/atto-format.rs/pull/125)
+
+Native test main help (rust/lib.rs blob 647633cf3455ed114f8e774b7358cbe67e506e40) declares:
+
+```text
+atto test [--root DIR] [--effects [--effects-strict] [--file SOURCE]...]
+atto test --audit [--audit-file SOURCE] [--fail-on SEVERITY] [--audit-format text|json]
+atto test --security | --anti-patterns
+atto test --fuzz [--fuzz-profile basic|security] [--seed N] [--cases N] [--timeout SECONDS]
+atto test --race --trace OFFLINE.jsonl
+atto test --race --logical --model MODEL.json [--max-schedules N]
+atto test --deadlock --trace OFFLINE.jsonl
+atto test --race --deadlock --trace OFFLINE.jsonl
+```
+
+Help also accepts -h/--help; mode-specific parsers and defaults require further audit. Uninstrumented runtime race/deadlock exits 2 inconclusive; logical model is host-only. The source help supersedes the earlier historical classification of seed/cases/deadlock as merely proposed, but does not prove all combinations work.
+
+Formatter source (src/cli_main.rs blob b218063033c971727f800670e9eeea220c87cb8d): current binaries oresfmt and oreslang-format; mutually exclusive --dry-run (default), --write, --check, --stdout, --analyze; --insert-mtd, --ok-to-mod-dirty-files, --ok-to-mod-untracked-files, --ok-to-mod-outside-git, -h/--help, -V/--version. Safety overrides require write; insert-mtd conflicts with analyze; stdout requires one filesystem file; write/analyze reject stdin. ORESLANG_BIN selects analyzer. atto-format alias is candidate [#124](https://github.com/atto-lang/atto-format.rs/pull/124); no main launcher format route. See local reference for exact constraints.
