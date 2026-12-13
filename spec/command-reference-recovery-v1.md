@@ -1,6 +1,6 @@
 # CLI command and option reference — recovered inventory (2026-12-13)
 
-This is a documentation reconciliation, not a release declaration. **Source** means inspected parser or README on main, not executed qualification; **PR** means candidate only; **history** means a recovered design discussion, not an accepted executable interface. A blank or unknown flag inventory is an explicit documentation debt, never proof that no flags exist. Prefer `atto COMMAND [OPTIONS]`; legacy aliases must remain until qualified migration. New component CLIs are Rust-first; reconcile the earlier flags-2-env parsing requirement with the current clap parser before changing behavior.
+This is a documentation reconciliation, not a release declaration. **Source** means inspected parser or README on main, not executed qualification; **PR** means candidate only; **history** means a recovered design discussion, not an accepted executable interface. A blank or unknown flag inventory is an explicit documentation debt, never proof that no flags exist. Prefer `atto COMMAND [OPTIONS]`; legacy aliases must remain until qualified migration. All shipped user-facing Atto CLI executables MUST be implemented in Rust; reconcile the earlier flags-2-env parsing requirement with the current clap parser before changing behavior.
 
 ## Launcher source inventory
 
@@ -54,6 +54,12 @@ Source evidence: [main parser](https://github.com/atto-lang/atto-cli/blob/main/c
 - Zed-first build/cache/deploy [#61](https://github.com/atto-lang/atto-cli/pull/61), static/dynamic/mixed link profiles [#62](https://github.com/atto-lang/atto-cli/pull/62), diagnostic profile [#65](https://github.com/atto-lang/atto-cli/pull/65). Exact candidate option inventories need head-specific review.
 - Historical stack commands dev/build/deploy/routes/generate/check; migration and actual flag inventory not established.
 - Semantic tooling roadmap: inspect, prove, synthesize, counterexample, verify --incremental, contract audit, edit --semantic, proof diff, merge --semantic, parity --verify, explain --json, spec validate. See [launcher roadmap](https://github.com/atto-lang/atto-cli/blob/main/docs/COMPONENT_RELEASES.md). These are proposals.
+
+## Owner-directed Rust-only and installation contract
+
+The canonical user-facing command catalog belongs in [atto-cli](https://github.com/atto-lang/atto-cli). Every public command and nested command MUST have a documented owner, exact executable name, implementation/qualification status, installation route and versioned help. The owning component's Rust parser is authoritative; the launcher MUST delegate without a second domain parser. `atto index` invokes `atto-index`, `atto debug` invokes `atto-debug`, `atto test` invokes `atto-test`; `atto debugger` remains a distinct offline capture tool. Canonical names MUST be independently installable once qualified, and legacy executable names may remain as Rust compatibility aliases. Do not ship a Python entrypoint, interpreter dependency or Python fallback for any user CLI. Python fixtures used exclusively to verify development or packaging behavior are not CLI implementations.
+
+Distribution MUST support a small launcher and independently installable Rust components: a qualified Homebrew package, exact versioned HTTPS archive download/import, or the launcher's managed component catalog. Homebrew and curl are distribution clients, not alternate command implementations. The launcher MUST only dynamically install release-pinned artifacts approved for its host target and enforce existing archive/executable identity checks before launch; a missing or mismatched package is not a successful installation. Document offline use, missing components and unavailable release channels explicitly. Do not advertise an unpublished tap or an unqualified binary as available. See [launcher routing/catalog candidate #42](https://github.com/atto-lang/atto-cli/pull/42) and [Rust doctor replacement #68](https://github.com/atto-lang/atto-cli/pull/68). The complete component parser/help audit remains open.
 
 ## Documentation completion gate (proposed)
 
