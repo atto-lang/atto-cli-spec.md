@@ -1,0 +1,62 @@
+# CLI command and option reference — recovered inventory (2026-12-13)
+
+This is a documentation reconciliation, not a release declaration. **Source** means inspected parser or README on main, not executed qualification; **PR** means candidate only; **history** means a recovered design discussion, not an accepted executable interface. A blank or unknown flag inventory is an explicit documentation debt, never proof that no flags exist. Prefer `atto COMMAND [OPTIONS]`; legacy aliases must remain until qualified migration. New component CLIs are Rust-first; reconcile the earlier flags-2-env parsing requirement with the current clap parser before changing behavior.
+
+## Launcher source inventory
+
+Source evidence: [main parser](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/main.rs) blob c8ef4d73acf8e3e103ad52e06dfff5cfb0e2f0ef; [backend args](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/backend.rs) blob 68044ed1a42385985bc83f52fd98b6a2d11ce723; [build](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/coverage_build.rs) blob b16d0414568f7e07daff816eafcfc3985d97012f; [borrow check](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/borrow_check.rs) blob 9ef238d6317dcb6928d3c6fbb711e5fe05f52956. Main parser accepts the following; backend functionality is separate.
+
+| Command | Arguments/options | Status / owner |
+|---|---|---|
+| `atto check FILE...` | `--format human\|json\|jsonl` (default human); shared permissions, profiles and backend options below | launcher; [atto-check.rs](https://github.com/atto-lang/atto-check.rs) scaffold |
+| `atto run FILE` | shared permissions, profiles and backend options | launcher; [atto-run.rs](https://github.com/atto-lang/atto-run.rs) extraction pending |
+| `atto build FILE` | required `--coverage=functions`, required `-o/--output WASM`, optional `--compiler PROGRAM` | experimental single-file profile only; [atto-build.rs](https://github.com/atto-lang/atto-build.rs) |
+| `atto borrow-check SOURCE` | `--exporter PROGRAM` (default atto-loan-cfg-export), `--checker PROGRAM` (default atto-cfg-ssa-check) | opt-in bounded diagnostic oracle; [atto-borrow-checker.rs](https://github.com/atto-lang/atto-borrow-checker.rs) |
+| `atto test [ARGS...]` | forwarded extension arguments; launcher tests cover `--fuzz --seed 42 --cases 2000`, `--race`, `--race --trace FILE` | forwarding evidence only; [atto-test.rs](https://github.com/atto-lang/atto-test.rs) |
+| `atto gen [ARGS...]` | README: `module NAME`, `actor NAME`, `--dir DIR`, actor `--serial`, mutually exclusive `--dry-run` and `--check` | [atto-gen.rs](https://github.com/atto-lang/atto-gen.rs) extraction pending |
+| `atto deploy plan [--live] INPUT.json` | live uses ATTO_CONTROL_URL and ATTO_CONTROL_TOKEN; topology override ATTO_TOPOLOGY_CLI | advisory only; [atto-deploy.rs](https://github.com/atto-lang/atto-deploy.rs), [atto-deploy-stack.rs](https://github.com/atto-lang/atto-deploy-stack.rs) |
+| `atto index [ARGS...]` | extension owns parser; ATTO_INDEX_CLI override | [atto-index.rs](https://github.com/atto-lang/atto-index.rs) |
+| `atto coverage [ARGS...]` | extension owns parser; ATTO_COVERAGE_CLI override | [atto-coverage.rs](https://github.com/atto-lang/atto-coverage.rs) |
+| `atto debugger [ARGS...]` | extension owns parser; ATTO_DEBUGGER_CLI override | [atto-debugger.rs](https://github.com/atto-lang/atto-debugger.rs) |
+| `atto lsp --stdio` | shared permissions/backend options, no profile selectors | launcher |
+| `atto doctor` | shared backend options | launcher |
+| `atto toolchain list` | none | requires embedded catalog |
+| `atto toolchain install COMPONENT...` | one or more catalog component IDs | exact release catalog |
+| `atto toolchain import COMPONENT ARCHIVE` | component ID and local archive | exact release catalog |
+| `atto version`, `atto --version`, `atto --help` | clap version/help; extension help may be owned by child | launcher |
+
+### Shared options
+
+- Backend (check/run/lsp/doctor): `--compiler PROGRAM`, repeatable `--compiler-arg ARG`. Policy flags and scheduler options are rejected in raw compiler args.
+- Build profiles (check/run): mutually exclusive `--release`, `--strict-aot`, `--hard-rt`; orthogonal `--freestanding`. Parser acceptance is not proof of backend enforcement.
+- Permissions (check/run/lsp): `--permission-check=runtime|compile` (runtime default), `--allow-all`, `--no-prompt`; scoped allow/deny pairs for `read`, `write`, `net`, `env`, `run`, `sys`, `ffi`, `import`. Bare flag means entire category; use equals syntax for comma-separated scopes, e.g. `--allow-read=./data`; explicit deny overrides allow in contract. Do not present forwarding as enforcement parity.
+- Check verdicts: 0 accepted, 1 rejected with recognized diagnostic, 2 no verdict; see [check-verdict-v1.md](check-verdict-v1.md). Build does not overwrite existing output. Deploy plan does not apply.
+
+## Component-owned interfaces and missing documentation
+
+| Component | Evidence / documentation |
+|---|---|
+| [format](https://github.com/atto-lang/atto-format.rs) | Missing from baseline commands-v1 inventory and launcher parser. Historical `--analyze` compiler verification: [#54](https://github.com/atto-lang/atto-format.rs/pull/54), [#55](https://github.com/atto-lang/atto-format.rs/pull/55). Full standalone argument inventory and registration need audit. |
+| [index](https://github.com/atto-lang/atto-index.rs/blob/main/README.md) | README examples: ingest FACTS --source FILE; update ROOT --jobs N, --force, --attoc PATH; status, resolve, paths, related, parity, serve --mcp --root DIR --auto-refresh; --db PATH, --attach ALIAS=PATH, --allow-pr. Consult component parser for exact option scopes. |
+| [coverage](https://github.com/atto-lang/atto-coverage.rs/blob/main/README.md) | plan-probes, verify-map, import-map, import-run, list-maps, summary, gate, qualify, qualify-semantic, mcp, run DB MAP WASM --test-id ID [--node PATH], pr delta, aql, query, serve --db DB --port PORT. ATTO_COVERAGE_NODE is documented. Automatic build/test integration pending. |
+| [venv](https://github.com/atto-lang/atto-venv.rs/blob/main/README.md) | standalone atto-env: init, create, lock, verify-lock, exec -- EXEC ARGS, develop --command EXEC ARGS, plan, init-profile, init-toolchain, artifact import/verify, sync --locked --offline, materialize --locked --offline, verify-materialized. Launcher env candidate [#48](https://github.com/atto-lang/atto-cli/pull/48); venv/develop aliases proposed. |
+| [debugger](https://github.com/atto-lang/atto-debugger.rs/blob/main/README.md) | debugger capture analysis separate from debug attachment proposal [launcher #42](https://github.com/atto-lang/atto-cli/pull/42). Standalone debug example uses --listen; do not conflate binary names. |
+| [profiler](https://github.com/atto-lang/atto-profiler.rs) | proposed atto profile; no launcher route established. |
+| [tracer](https://github.com/atto-lang/atto-tracer.rs), [replay](https://github.com/atto-lang/atto-replay.rs), [mutator](https://github.com/atto-lang/atto-mutator.rs), [testgen](https://github.com/atto-lang/atto-testgen.rs), [bisect](https://github.com/atto-lang/atto-bisect.rs), [sanitizer](https://github.com/atto-lang/atto-sanitizer.rs), [bindgen](https://github.com/atto-lang/atto-bindgen.rs), [repl](https://github.com/atto-lang/atto-repl.rs), [package](https://github.com/atto-lang/atto-package.rs), [migrate](https://github.com/atto-lang/atto-migrate.rs), [doctor](https://github.com/atto-lang/atto-doctor.rs), [verifier](https://github.com/atto-lang/atto-verifier.rs), [contracts](https://github.com/atto-lang/atto-contracts.rs), [diff](https://github.com/atto-lang/atto-diff.rs), [inspector](https://github.com/atto-lang/atto-inspector.rs), [reducer](https://github.com/atto-lang/atto-reducer.rs), [stack](https://github.com/atto-lang/atto-stack-cli) | Repository candidates inventoried; per-repository parser, README, historical PR and actual help/operation comparison still required. No automatic command registration implied. |
+
+## Recovered historical designs and active candidates — not current main support
+
+- Test modes: `atto test --fuzz`, `--race`, combined; historical proposals `--seed 42`, `--duration 60s`, `--cases 100000`, `--workers 8`, `--coverage-guided`, `--replay failure.json`, `--schedule-fuzz`, `--deadlock`, `--model-check`, `--differential`, `--backends java,llvm,net,forge,wasm`, `--backends all`, `--json`, `--bench`, `--coverage`, `--repeat 100`. Launcher forwarding tests do not prove runner support.
+- Scheduler: owner prefers `atto run --scheduler-mode=... FILE`; historical modes auto/fifo/round-robin/work-stealing/deterministic/edf/custom; `--scheduler-threads`, `--scheduler-quantum`, `--scheduler-queue-bound`, `--scheduler-seed`, `--scheduler-backlog`, `--scheduler-max-catch-up`, `--clock-mode`, `--time-scale`, `--deadline-miss`, proposed `--scheduler-config`. These are NOT first-class options in inspected main RunArgs; raw compiler-arg rejects scheduler policy. Reconcile exact types/modes before implementation.
+- `atto workspace-plan --base-graph BASE.json --head-graph HEAD.json --changed-paths CHANGES.json` [#51](https://github.com/atto-lang/atto-cli/pull/51).
+- `atto component` alias and `verify [COMPONENT...]` [#57](https://github.com/atto-lang/atto-cli/pull/57).
+- `atto gen schema-ir DOCUMENT --identity IDENTITIES` [#58](https://github.com/atto-lang/atto-cli/pull/58); `--compiler-check` AI scaffolding [#60](https://github.com/atto-lang/atto-cli/pull/60).
+- Zed-first build/cache/deploy [#61](https://github.com/atto-lang/atto-cli/pull/61), static/dynamic/mixed link profiles [#62](https://github.com/atto-lang/atto-cli/pull/62), diagnostic profile [#65](https://github.com/atto-lang/atto-cli/pull/65). Exact candidate option inventories need head-specific review.
+- Historical stack commands dev/build/deploy/routes/generate/check; migration and actual flag inventory not established.
+- Semantic tooling roadmap: inspect, prove, synthesize, counterexample, verify --incremental, contract audit, edit --semantic, proof diff, merge --semantic, parity --verify, explain --json, spec validate. See [launcher roadmap](https://github.com/atto-lang/atto-cli/blob/main/docs/COMPONENT_RELEASES.md). These are proposals.
+
+## Documentation completion gate (proposed)
+
+For every CLI-owning repo, version a complete command tree (nested commands, aliases, positional cardinality, option types, default/required/repeat rules, conflict/dependency groups, env/config precedence, exit codes, stdout/stderr schemas, backend/target support and side effects). Maintain a README link and pin source/PR provenance for each entry. Unknown options stay explicit. Generate user help and Markdown from Rust parser metadata where possible, and compare the emitted inventory against the spec contract in CI. Exercise direct and launcher-mediated help and meaningful positive/negative operations; no automatic installation/registration of scaffolds. A new or modified flag must have same-PR documentation and a regression. See [conformance](conformance-v1.md).
+
+No CLI binaries or hosted CI executed in this documentation recovery pass. The inventory is partial and needs expansion across every component and compiler CLI.
