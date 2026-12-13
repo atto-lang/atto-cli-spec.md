@@ -212,3 +212,23 @@ The following 33 component, launcher, core and conformance README candidates now
 | atto-reducer.rs | [#3](https://github.com/atto-lang/atto-reducer.rs/pull/3) |
 
 Still required: full parser and real binary help audit, exact flag/default/exit schemas, actual component install/dispatch qualification, compiler-facing CLI audit and documentation drift automation. No executable CI or release qualification is claimed by this synchronization.
+
+### Compiler and execution-host contract cross-references
+
+These 11 additional candidates add `docs/CLI_CONTRACT.md` documenting the compiler/launcher boundary, known README or pinned-spec evidence and gaps. They bring the repository-local synchronization count to 44 excluding this central specification repository. They do not implement options, provide release admission, or establish compiler/host parity.
+
+| Repository | Compiler CLI contract PR |
+|---|---|
+| atto-source.java | [#3719](https://github.com/atto-lang/atto-source.java/pull/3719) |
+| atto-source.llvm | [#2273](https://github.com/atto-lang/atto-source.llvm/pull/2273) |
+| atto-source.forge | [#1179](https://github.com/atto-lang/atto-source.forge/pull/1179) |
+| atto-source.net | [#1093](https://github.com/atto-lang/atto-source.net/pull/1093) |
+| atto-source.cranelift | [#1011](https://github.com/atto-lang/atto-source.cranelift/pull/1011) |
+| atto-source.rs | [#2018](https://github.com/atto-lang/atto-source.rs/pull/2018) |
+| atto-source.js | [#1133](https://github.com/atto-lang/atto-source.js/pull/1133) |
+| atto-source.wasm | [#987](https://github.com/atto-lang/atto-source.wasm/pull/987) |
+| atto-source.hdl | [#220](https://github.com/atto-lang/atto-source.hdl/pull/220) |
+| atto-source.realtime | [#46](https://github.com/atto-lang/atto-source.realtime/pull/46) |
+| atto-source.atto | [#45](https://github.com/atto-lang/atto-source.atto/pull/45) |
+
+The Wasm host must not be counted as an independent source compiler. The realtime and self-hosted projects have no general qualified compiler CLI yet. Full executable parser/flag/exit/default/diagnostic and target qualification remains outstanding.
