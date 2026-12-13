@@ -8,6 +8,7 @@ Status: initial candidate v1. This is the specification for command-line tooling
 - [CLI manifest and distribution](spec/cli-manifest-v1.md)
 - [Command routing and process contracts](spec/dispatch-v1.md)
 - [Command inventory and extraction](spec/commands-v1.md)
+- [Check verdicts and compiler adapters](spec/check-verdict-v1.md)
 - [Qualification and conformance](spec/conformance-v1.md)
 - [MCP manifest proposal](proposals/mcp-manifest-v0.md)
 

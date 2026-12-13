@@ -23,3 +23,7 @@ Run the existing release suite against clean caches, first use, offline reuse, c
 | Formal evidence | Stated property under explicit model assumptions, with tool result |
 
 These classes do not substitute for each other. Record scope and missing evidence. A future conformance repository SHOULD pin both spec revision and component commits, and use versioned positive/negative fixtures.
+
+## Check-specific evidence
+
+Use [check verdicts](check-verdict-v1.md) and qualify the actual compiler adapter with an accepted fixture, a demonstrated source rejection, and missing or abnormal backend evidence. A valid source plus a rejected unsupported profile is not a source-rejection parity result. A check transport is not execution of a compiled guest.
