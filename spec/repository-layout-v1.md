@@ -42,3 +42,7 @@ For the full interface layout profile requested by the owner, the required direc
 The descriptor's cli.name must match a standalone Cargo binary target whose path is cli/src/main.rs or an entry under cli/src/bin. The root Cargo manifest must be nonempty and declare a package or a workspace; the CLI Cargo manifest must declare a package and a usable binary target. Full-profile components must supply root .atto.mcp.toml as reserved or experimental inventory, with its separate schema and registration policy. For source-only extraction candidates, unresolved Cargo dependencies or reserved interfaces remain visibly unqualified.
 
 Run the companion layout gate in [atto-cli-conformance](https://github.com/atto-lang/atto-cli-conformance/pull/3) against an explicitly selected checkout. Layout checks are structural only; Cargo acceptance, manifest SemVer and release identity, behavior, interface authorization and real guest execution have distinct gates. A layout pass cannot admit a release.
+
+## Rust executable rule
+
+The canonical launcher and all official user-facing CLI component executables MUST be implemented in Rust. Python, shell and JavaScript are allowed as build/test/CI tooling, not as the user-facing implementation or a required interpreter for a shipped Rust CLI. Retire historical executable prototypes after preserving their real behavioral contracts. The companion full-profile layout validator is also Rust: cargo run --locked --bin atto-cli-layout -- COMPONENT_CHECKOUT, not a Python CLI.
