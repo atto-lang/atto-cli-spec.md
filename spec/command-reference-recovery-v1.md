@@ -1,49 +1,292 @@
-# CLI command and option reference — recovered inventory (2026-12-13)
+# CLI command and option reference — current parser and recovered component inventory (updated 2026-12-17)
 
 This is a documentation reconciliation, not a release declaration. **Source** means inspected parser or README on main, not executed qualification; **PR** means candidate only; **history** means a recovered design discussion, not an accepted executable interface. A blank or unknown flag inventory is an explicit documentation debt, never proof that no flags exist. Prefer `atto COMMAND [OPTIONS]`; legacy aliases must remain until qualified migration. All shipped user-facing Atto CLI executables MUST be implemented in Rust and MUST use the canonical [flags-2-env Rust binding](https://github.com/flags-2-env/flags-2-env/tree/main/clients/rust) for flag and option parsing. Existing Clap and handwritten parsers are migration debt, not alternate authorities.
 
-## Launcher source inventory
+## Current launcher parser snapshot — 2026-12-17
 
-Source evidence: [main parser](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/main.rs) blob c8ef4d73acf8e3e103ad52e06dfff5cfb0e2f0ef; [backend args](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/backend.rs) blob 68044ed1a42385985bc83f52fd98b6a2d11ce723; [build](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/coverage_build.rs) blob b16d0414568f7e07daff816eafcfc3985d97012f; [borrow check](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/borrow_check.rs) blob 9ef238d6317dcb6928d3c6fbb711e5fe05f52956. Main parser accepts the following; backend functionality is separate.
+This section supersedes the earlier 2026-12-13 launcher table below. It records commands and options accepted by the current launcher parser, not a promise that every delegated component is installed, release-qualified, or fully operational. A registered route, a component README example, and a qualified end-to-end operation are different evidence classes.
 
-| Command | Arguments/options | Status / owner |
+Current source pins:
+- [main.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/main.rs), blob b1f4b641662d1e21d59703974f4e1c1fecc4d8bf.
+- [backend.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/backend.rs), blob 68044ed1a42385985bc83f52fd98b6a2d11ce723.
+- [coverage_build.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/coverage_build.rs), blob e53dfb3981bc37a6c3c37880b90d4bf7485dfb1d.
+- [borrow_check.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/borrow_check.rs), blob 9ef238d6317dcb6928d3c6fbb711e5fe05f52956.
+- [workspace_plan.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/workspace_plan.rs), blob 31431ac7ed3ce7931d0dbcc06d86682f94cfc4c4.
+- [doctor_inventory.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/doctor_inventory.rs), blob c02cdd16f17b6b430b128f534647aba218c6ea51.
+- [components.rs](https://github.com/atto-lang/atto-cli/blob/main/crates/oreslang-cli/src/components.rs), blob 1f4548c82fee05f0972188b27b1681bedb80b9b7.
+
+### Complete top-level command map
+
+| Command | Current syntax | Launcher status and owner |
 |---|---|---|
-| `atto check FILE...` | `--format human\|json\|jsonl` (default human); shared permissions, profiles and backend options below | launcher; [atto-check.rs](https://github.com/atto-lang/atto-check.rs) scaffold |
-| `atto run FILE` | shared permissions, profiles and backend options | launcher; [atto-run.rs](https://github.com/atto-lang/atto-run.rs) extraction pending |
-| `atto build FILE` | required `--coverage=functions`, required `-o/--output WASM`, optional `--compiler PROGRAM` | experimental single-file profile only; [atto-build.rs](https://github.com/atto-lang/atto-build.rs) |
-| `atto borrow-check SOURCE` | `--exporter PROGRAM` (default atto-loan-cfg-export), `--checker PROGRAM` (default atto-cfg-ssa-check) | opt-in bounded diagnostic oracle; [atto-borrow-checker.rs](https://github.com/atto-lang/atto-borrow-checker.rs) |
-| `atto test [ARGS...]` | forwarded extension arguments; launcher tests cover `--fuzz --seed 42 --cases 2000`, `--race`, `--race --trace FILE` | forwarding evidence only; [atto-test.rs](https://github.com/atto-lang/atto-test.rs) |
-| `atto gen [ARGS...]` | README: `module NAME`, `actor NAME`, `--dir DIR`, actor `--serial`, mutually exclusive `--dry-run` and `--check` | [atto-gen.rs](https://github.com/atto-lang/atto-gen.rs) extraction pending |
-| `atto deploy plan [--live] INPUT.json` | live uses ATTO_CONTROL_URL and ATTO_CONTROL_TOKEN; topology override ATTO_TOPOLOGY_CLI | advisory only; [atto-deploy.rs](https://github.com/atto-lang/atto-deploy.rs), [atto-deploy-stack.rs](https://github.com/atto-lang/atto-deploy-stack.rs) |
-| `atto index [ARGS...]` | extension owns parser; ATTO_INDEX_CLI override | [atto-index.rs](https://github.com/atto-lang/atto-index.rs) |
-| `atto coverage [ARGS...]` | extension owns parser; ATTO_COVERAGE_CLI override | [atto-coverage.rs](https://github.com/atto-lang/atto-coverage.rs) |
-| `atto debugger [ARGS...]` | extension owns parser; ATTO_DEBUGGER_CLI override | [atto-debugger.rs](https://github.com/atto-lang/atto-debugger.rs) |
-| `atto lsp --stdio` | shared permissions/backend options, no profile selectors | launcher |
-| `atto doctor` | shared backend options | launcher |
-| `atto toolchain list` | none | requires embedded catalog |
-| `atto toolchain install COMPONENT...` | one or more catalog component IDs | exact release catalog |
-| `atto toolchain import COMPONENT ARCHIVE` | component ID and local archive | exact release catalog |
-| `atto version`, `atto --version`, `atto --help` | clap version/help; extension help may be owned by child | launcher |
+| check | atto check FILE... [CHECK-OPTIONS] | Built-in launcher command; invokes the selected compiler check path. |
+| run | atto run FILE [RUN-OPTIONS] | Built-in launcher command; permissioned compiler/runtime dispatch, optionally managed. |
+| build | atto build FILE --coverage=functions -o WASM [--compiler PROGRAM] | Built-in/managed wrapper. Built-in fallback is an experimental single-file function-coverage Wasm profile, not a general project builder. |
+| borrow-check | atto borrow-check SOURCE [--exporter PROGRAM] [--checker PROGRAM] | Built-in orchestration of external tools; experimental bounded diagnostic CFG/SSA profile. |
+| test | atto test [COMPONENT-ARGS...] | Delegates to atto-test; launcher does not own the test subcommand parser. |
+| gen | atto gen [COMPONENT-ARGS...] | Delegates to atto-gen; documented generator forms are below. |
+| deploy | atto deploy plan [--live] INPUT.json | Local topology planning adapter only. Emits an advisory actor-upgrade plan; it does not apply a deployment. |
+| index | atto index [COMPONENT-ARGS...] | Delegates to atto-index. Its documented command tree is below. |
+| coverage | atto coverage [COMPONENT-ARGS...] | Delegates to atto-coverage. Its documented command tree is below. |
+| debugger | atto debugger [COMPONENT-ARGS...] | Delegates to atto-debugger; offline capture analysis. |
+| debug | atto debug [COMPONENT-ARGS...] | Separate delegated live-debug interface; do not conflate with offline debugger. Component/release support is a separate qualification item. |
+| env / venv | atto env [COMPONENT-ARGS...]; atto venv [COMPONENT-ARGS...] | venv is a launcher alias for env; dispatches to atto-env. |
+| develop | atto develop [COMPONENT-ARGS...] | Delegates to atto-env, prepending the literal develop subcommand. |
+| format / fmt | atto format [COMPONENT-ARGS...]; atto fmt [COMPONENT-ARGS...] | fmt is a launcher alias for format; delegates to atto-format. Route is registered, but standalone executable naming/release admission must be qualified. |
+| analyze | atto analyze [COMPONENT-ARGS...] | Local-only preview route to ores-analyze; no managed catalog entry is established by the launcher. |
+| profile | atto profile [COMPONENT-ARGS...] | Local-only preview route to atto-profiler; no managed catalog entry is established by the launcher. |
+| replay | atto replay [COMPONENT-ARGS...] | Delegates to atto-replay; current README describes saved-transcript comparison, not live runtime replay. |
+| lsp | atto lsp --stdio [BACKEND-OPTIONS] [PERMISSION-OPTIONS] | Built-in LSP entry point; stdio is required. |
+| doctor | atto doctor [DOCTOR-OPTIONS] [BACKEND-OPTIONS] | Built-in compiler/prerequisite inspection. |
+| toolchain / component | atto toolchain SUBCOMMAND; atto component SUBCOMMAND | Built-in component catalog/cache manager; component is an alias for toolchain. |
+| commands | atto commands [--json] | Built-in read-only launcher route inventory. JSON schema: atto.command-routes.v1. |
+| workspace-plan | atto workspace-plan --base-graph BASE.json --head-graph HEAD.json --changed-paths CHANGES.json | Built-in unverified input preview; it does not authorize a release or deployment. |
+| version | atto version | Built-in version output. |
+| help | atto help [COMMAND] or atto --help | Built-in help; extension help is forwarded when the extension owns the command. |
 
-### Shared options
+The oreslang executable remains a compatibility binary using the same parser; atto is the canonical developer-facing name. attoc is a separate compiler executable, not an atto subcommand.
 
-- Backend (check/run/lsp/doctor): `--compiler PROGRAM`, repeatable `--compiler-arg ARG`. Policy flags and scheduler options are rejected in raw compiler args.
-- Build profiles (check/run): mutually exclusive `--release`, `--strict-aot`, `--hard-rt`; orthogonal `--freestanding`. Parser acceptance is not proof of backend enforcement.
-- Permissions (check/run/lsp): `--permission-check=runtime|compile` (runtime default), `--allow-all`, `--no-prompt`; scoped allow/deny pairs for `read`, `write`, `net`, `env`, `run`, `sys`, `ffi`, `import`. Bare flag means entire category; use equals syntax for comma-separated scopes, e.g. `--allow-read=./data`; explicit deny overrides allow in contract. Do not present forwarding as enforcement parity.
-- Check verdicts: 0 accepted, 1 rejected with recognized diagnostic, 2 no verdict; see [check-verdict-v1.md](check-verdict-v1.md). Build does not overwrite existing output. Deploy plan does not apply.
+### Check and run options
 
-## Component-owned interfaces and missing documentation
+atto check requires one or more source files. atto run requires exactly one source file. Both accept .atto as canonical source and retain .ores compatibility.
 
-| Component | Evidence / documentation |
+| Option | Applies to | Meaning |
+|---|---|---|
+| --compiler PROGRAM | check, run, lsp, doctor | Select compiler executable instead of automatic discovery. |
+| --compiler-arg ARG | check, run, lsp, doctor | Repeatable literal prefix argument forwarded to the backend. |
+| --permission-check=runtime\|compile | check, run, lsp | Permission admission mode; default runtime. compile also rejects statically identifiable external-I/O calls without the coarse permission. |
+| --allow-all | check, run, lsp | Request all Ores-owned privileged I/O categories. |
+| --no-prompt | check, run, lsp | Explicitly disallow permission prompts. |
+| --allow-read[=PATHS], --deny-read[=PATHS] | check, run, lsp | Filesystem read roots. |
+| --allow-write[=PATHS], --deny-write[=PATHS] | check, run, lsp | Filesystem write roots. |
+| --allow-net[=HOSTS], --deny-net[=HOSTS] | check, run, lsp | Network hosts/endpoints; scoped values use HOST[:PORT]. |
+| --allow-env[=NAMES], --deny-env[=NAMES] | check, run, lsp | Environment-variable names. |
+| --allow-run[=COMMANDS], --deny-run[=COMMANDS] | check, run, lsp | Child-process command names. |
+| --allow-sys[=KEYS], --deny-sys[=KEYS] | check, run, lsp | System/process information keys. |
+| --allow-ffi[=PATHS], --deny-ffi[=PATHS] | check, run, lsp | Native FFI library roots. |
+| --allow-import[=PATHS], --deny-import[=PATHS] | check, run, lsp | Runtime/hot-code import roots. |
+
+For each optional-scope permission flag, a bare form means the whole category, for example --allow-read. A scoped value must use equals syntax, for example --allow-read=./data,/tmp/shared; a following positional source path is never consumed as the scope. Explicit denies take precedence over allows. These are launcher request/forwarding contracts; actual host-I/O enforcement remains backend/runtime-specific, and unsupported grants must fail closed.
+
+--compiler-arg is not an alternate policy channel. It rejects raw permission grants/denials, --permission-check, --no-prompt, build-profile flags, --ores-*, --, response-file syntax beginning with @, and scheduler policy flags (--scheduler-*, --clock-mode, --time-scale, --deadline-miss). Use first-class launcher options instead.
+
+### Build-profile options
+
+These options are shared by atto check and atto run; they are not options of the restricted built-in atto build fallback or atto lsp.
+
+| Option | Meaning |
 |---|---|
-| [format](https://github.com/atto-lang/atto-format.rs) | Missing from baseline commands-v1 inventory and launcher parser. Historical `--analyze` compiler verification: [#54](https://github.com/atto-lang/atto-format.rs/pull/54), [#55](https://github.com/atto-lang/atto-format.rs/pull/55). Full standalone argument inventory and registration need audit. |
-| [index](https://github.com/atto-lang/atto-index.rs/blob/main/README.md) | README examples: ingest FACTS --source FILE; update ROOT --jobs N, --force, --attoc PATH; status, resolve, paths, related, parity, serve --mcp --root DIR --auto-refresh; --db PATH, --attach ALIAS=PATH, --allow-pr. Consult component parser for exact option scopes. |
-| [coverage](https://github.com/atto-lang/atto-coverage.rs/blob/main/README.md) | plan-probes, verify-map, import-map, import-run, list-maps, summary, gate, qualify, qualify-semantic, mcp, run DB MAP WASM --test-id ID [--node PATH], pr delta, aql, query, serve --db DB --port PORT. ATTO_COVERAGE_NODE is documented. Automatic build/test integration pending. |
-| [env](https://github.com/atto-lang/atto-env.rs/pull/1) | Separate owner-requested read-only configuration inspection candidate: `list [--json]`, `get NAME [--json]`, help/version. Candidate only, not the current launcher route. See [migration issue #7](https://github.com/atto-lang/atto-cli-spec.md/issues/7). | 
-| [venv](https://github.com/atto-lang/atto-venv.rs/blob/main/README.md) | standalone atto-env: init, create, lock, verify-lock, exec -- EXEC ARGS, develop --command EXEC ARGS, plan, init-profile, init-toolchain, artifact import/verify, sync --locked --offline, materialize --locked --offline, verify-materialized. Launcher env candidate [#48](https://github.com/atto-lang/atto-cli/pull/48); venv/develop aliases proposed. |
-| [debugger](https://github.com/atto-lang/atto-debugger.rs/blob/main/README.md) | debugger capture analysis separate from debug attachment proposal [launcher #42](https://github.com/atto-lang/atto-cli/pull/42). Standalone debug example uses --listen; do not conflate binary names. |
-| [profiler](https://github.com/atto-lang/atto-profiler.rs) | proposed atto profile; no launcher route established. |
-| [tracer](https://github.com/atto-lang/atto-tracer.rs), [replay](https://github.com/atto-lang/atto-replay.rs), [mutator](https://github.com/atto-lang/atto-mutator.rs), [testgen](https://github.com/atto-lang/atto-testgen.rs), [bisect](https://github.com/atto-lang/atto-bisect.rs), [sanitizer](https://github.com/atto-lang/atto-sanitizer.rs), [bindgen](https://github.com/atto-lang/atto-bindgen.rs), [repl](https://github.com/atto-lang/atto-repl.rs), [package](https://github.com/atto-lang/atto-package.rs), [migrate](https://github.com/atto-lang/atto-migrate.rs), [doctor](https://github.com/atto-lang/atto-doctor.rs), [verifier](https://github.com/atto-lang/atto-verifier.rs), [contracts](https://github.com/atto-lang/atto-contracts.rs), [diff](https://github.com/atto-lang/atto-diff.rs), [inspector](https://github.com/atto-lang/atto-inspector.rs), [reducer](https://github.com/atto-lang/atto-reducer.rs), [stack](https://github.com/atto-lang/atto-stack-cli) | Repository candidates inventoried; per-repository parser, README, historical PR and actual help/operation comparison still required. No automatic command registration implied. |
+| --release | Release profile: semantic tree shaking plus runtime/metadata pruning. |
+| --strict-aot | Closed-world full AOT profile: no JIT, runtime reflection, or unresolved dynamic code. |
+| --hard-rt | Hard-real-time admission profile: strict AOT plus no GC, unbounded allocation, or unbounded waits; requires applicable WCET evidence. |
+| --freestanding | Forbid hosted standard-library roots and implicit OS/libc providers. |
+
+--release, --strict-aot, and --hard-rt are mutually exclusive. --freestanding is orthogonal. Parser acceptance or forwarding does not prove that a selected backend can satisfy a profile; it must honor the constraint or reject it explicitly. --hard-rt is not a blanket hard-real-time guarantee.
+
+### Check-specific options
+
+- --format human|json|jsonl selects diagnostic presentation; default human.
+- --diagnostic-profile portable-jsonl-v1 opts into a restricted structured diagnostic transport. It requires an explicit absolute --compiler PROGRAM, the default runtime-only permission policy, no additional permission grants, no build profile, and no --compiler-arg prefix arguments. It is not a general replacement for full backend checking/type checking.
+- Check results are normalized as Accepted (exit 0), Rejected with a recognized compiler diagnostic (exit 1), or NoVerdict (exit 2). Spawn failure, unavailable compiler, unsupported profile, abnormal exit, or unrecognized diagnostic is not a source-rejection verdict; see check-verdict-v1.md.
+
+### Build, borrow-check, deploy, and workspace-plan details
+
+atto build accepts one source FILE, requires explicit --coverage=functions, and requires -o WASM / --output WASM. --compiler PROGRAM optionally selects the compiler. The built-in fallback only admits the restricted synchronous scalar function-coverage Wasm profile, validates the coverage inventory, and creates a new output file; it refuses to overwrite an existing output. General project orchestration, arbitrary compiler flags, generic build profiles, and full coverage/test orchestration are not part of this fallback.
+
+atto borrow-check accepts SOURCE, --exporter PROGRAM (default atto-loan-cfg-export), and --checker PROGRAM (default atto-cfg-ssa-check). It runs the compiler-owned typed CFG exporter then streams its bounded manifest to the independent Rust verifier. The currently described profile is diagnostic-only and limited; it is not a complete lifetime, exception, actor, or guest-emission proof.
+
+atto deploy plan accepts INPUT.json and optional --live. Offline mode reads a supplied snapshot and emits advisory restart-scope/compatibility JSON. Live planning additionally requires ATTO_CONTROL_URL and ATTO_CONTROL_TOKEN and a topology extension build supporting upgrade-plan-live. ATTO_TOPOLOGY_CLI selects an explicit local extension executable. It does not apply a rollout, scale a deployment, or authorize a release.
+
+atto workspace-plan requires --base-graph BASE.json, --head-graph HEAD.json, and --changed-paths CHANGES.json. Inputs are explicit normalized JSON files. Output is UNVERIFIED_INPUT_PREVIEW, with rebuild and retirement candidates and release_authorized=false.
+
+### Toolchain, command catalog, and help
+
+atto toolchain (alias atto component) supports:
+- list — list component versions in the embedded release catalog.
+- install COMPONENT... — install one or more components; at least one is required.
+- verify [COMPONENT...] — verify cached component executables and pinned dependencies without downloading or installing. With no components, verify every catalog entry.
+- import COMPONENT ARCHIVE — import a local archive for one component and verify it against the release catalog.
+
+Known component IDs are build, run, index, gen, test, coverage, debugger, debug, format, replay, compiler, wasm-compiler, and runtime; only components present in the embedded catalog for the exact launcher version/target are installable. A source-built launcher may have no embedded catalog.
+
+atto commands [--json] lists routes, executable names, and route classifications without installing or launching them. It is inventory, not proof of release admission. atto help [COMMAND], atto --help, atto --version, and atto version are launcher-level help/version interfaces.
+
+### Aliases
+
+| Alias | Canonical command |
+|---|---|
+| atto component | atto toolchain |
+| atto venv | atto env |
+| atto fmt | atto format |
+| oreslang executable | Legacy executable alias for the same developer CLI parser |
+
+### Launcher route vs component status
+
+The component dispatcher preserves native argument boundaries and child exit status. It uses an explicit ATTO_<COMPONENT>_CLI override where provided, otherwise an approved managed package, then a sibling executable/PATH according to that route. A route in this table does not mean a matching package exists in the embedded catalog. A failed explicit override or managed admission failure is terminal; it must not silently fall back to an unrelated implementation.
+
+The built-in launcher route inventory is not a complete nested CLI manual. The following component references document the options observed in their own source/README; where a component's parser/options are not documented below, COMMAND --help from the installed component is authoritative and the remaining inventory is explicitly incomplete.
+
+## Component-owned command surfaces — source/README inventory
+
+The launcher delegates the following command trees. Syntax below is the currently documented component surface; it is not a guarantee that a release package is embedded, every backend supports every operation, or every command has passed clean-machine launcher qualification.
+
+### atto test
+
+Source-observed help in [atto-test.rs/docs/CLI_REFERENCE.md](https://github.com/atto-lang/atto-test.rs/blob/main/docs/CLI_REFERENCE.md):
+
+    atto test [--root DIR] [--effects [--effects-strict] [--file SOURCE]...]
+    atto test --audit [--audit-file SOURCE] [--fail-on SEVERITY] [--audit-format text|json]
+    atto test --security | --anti-patterns
+    atto test --fuzz [--fuzz-profile basic|security] [--seed N] [--cases N] [--timeout SECONDS]
+    atto test --race --trace OFFLINE.jsonl
+    atto test --race --logical --model MODEL.json [--max-schedules N]
+    atto test --deadlock --trace OFFLINE.jsonl
+    atto test --race --deadlock --trace OFFLINE.jsonl
+
+-h / --help is supported by the component. --file and --effects-strict require --effects. The --logical model is a bounded host model, not proof of runtime scheduling. Runtime race/deadlock modes without required instrumentation are inconclusive (exit 2). The launcher forwards child arguments; it does not own this parser.
+
+### atto gen
+
+Documented generator forms in [atto-cli/README.md](https://github.com/atto-lang/atto-cli/blob/main/README.md):
+
+    atto gen module NAME [--dir DIR] [--dry-run | --check]
+    atto gen actor NAME [--dir DIR] [--serial] [--dry-run | --check]
+
+--dir defaults to the current directory. Each command creates one .atto file and refuses to overwrite an existing file. --dry-run prints exact source bytes without writing. --check succeeds only when the existing regular file matches the generated bytes; missing/different output returns 2. The modes are mutually exclusive. atto-gen.rs remains an extraction boundary; check its README and installed component help before assuming a standalone release exists.
+
+### atto index
+
+The delegated executable is atto-index. The current component README and src/main.rs document these command families:
+
+    atto index update [ROOT] [--db PATH] [--attoc PATH] [--jobs N] [--force]
+    atto index ingest FACTS.jsonl... [--db PATH] [--source FILE]
+    atto index status [ROOT]
+    atto index resolve TARGET
+    atto index describe TARGET
+    atto index refs TARGET
+    atto index callers TARGET [DEPTH]
+    atto index callees TARGET [DEPTH]
+    atto index paths TO [--from FROM] [--avoid TARGET]... [--max N]
+    atto index conditions FILE:LINE
+    atto index related TARGET [up|down|both]
+    atto index origin TARGET
+    atto index descendants TARGET
+    atto index slice FILE:LINE [backward|forward]
+    atto index effects TARGET
+    atto index actors [NAME]
+    atto index impact TARGET
+    atto index context TARGET [TASK] [MAX_TOKENS]
+    atto index query SQL
+    atto index aql QUERY
+    atto index aql-preview QUERY
+    atto index parity LEFT.jsonl RIGHT.jsonl
+    atto index parity-source LEFT.jsonl RIGHT.jsonl SOURCE.atto
+    atto index parity-declarations SOURCE LEFT.jsonl RIGHT.jsonl
+    atto index pr snapshot DB
+    atto index pr delta ANCESTOR_DB BASE_DB HEAD_DB ANCESTOR_ID BASE_ID HEAD_ID
+    atto index pr candidate ANCESTOR_DB BASE_DB HEAD_DB MERGE_DB ANCESTOR_ID BASE_ID HEAD_ID MERGE_ID
+    atto index pr --base REF --head REF [--repo DIR] [--attoc PATH] [--runtime DB]
+    atto index pr --pr NUMBER [--remote NAME] [--repo DIR] [--attoc PATH] [--runtime DB]
+    atto index serve --mcp [--db PATH] [--root DIR] [--auto-refresh] [--attoc PATH] [--attach NAME=DB]
+    atto index serve [--db PATH] [--port PORT] [--attach runtime=DB]
+
+The generic query tools accept --db PATH and --json where documented. Other documented options: --attoc, --jobs, --force, --source, --from, repeatable --avoid, --max, --mcp, --root, --auto-refresh, repeatable --attach NAME=DB, --allow-pr, --port, --base, --head, --pr, --repo, --remote, and --runtime. The default static database is .atto/index/static.sqlite; --db PATH overrides it. ATTOC is the compiler-selection environment fallback, and --attoc PATH overrides it. Update is currently file/unit-level incremental indexing, not a fully linked-package incremental compiler.
+
+The source parser additionally recognizes value-taking keys such as --cache, --compiler-git-sha, and --depth; their exact public scope/default semantics require a component parser/help audit before being declared stable. Do not guess those defaults.
+
+### atto coverage
+
+The delegated executable is atto-coverage. The component README documents:
+
+    atto coverage plan-probes INVENTORY.json
+    atto coverage verify-map INVENTORY.json LOWERED_MAP.json
+    atto coverage import-map DB MAP.json
+    atto coverage import-run DB RUN.json
+    atto coverage list-maps DB
+    atto coverage summary DB MAP_ID
+    atto coverage gate DB MAP_ID
+    atto coverage qualify DB POLICY.json
+    atto coverage qualify-semantic DB POLICY.json
+    atto coverage mcp DB
+    atto coverage run DB MAP.json GUEST.wasm --test-id TEST_ID [--node PATH]
+    atto coverage pr delta ...
+    atto coverage aql ...
+    atto coverage query ...
+    atto coverage serve --db DB --port PORT
+
+--node PATH selects the Node executable for the Wasm runner; ATTO_COVERAGE_NODE is the documented environment alternative. SQLite database and compiler-produced map/run receipts are explicit inputs. mcp is stdio-based; serve is the local web console. Bare atto coverage is not an automatic compile/test pipeline. The component is internal and not a qualified AttoLang 1.0 release; automatic build/test orchestration is not supplied.
+
+### atto format
+
+The formatter component [docs/CLI_REFERENCE.md](https://github.com/atto-lang/atto-format.rs/blob/main/docs/CLI_REFERENCE.md) documents:
+
+    atto format [--dry-run | --write | --check | --stdout | --analyze] [OPTIONS] PATH...
+    atto format [--check] -
+
+Options:
+- --dry-run — default preview; no writes.
+- --write — rewrite in place after Git safety checks.
+- --check — exit 1 for noncanonical input; no writes.
+- --stdout — print formatted output for one filesystem file.
+- --analyze — compiler static diagnostics; no execution/source writes; ORESLANG_BIN selects the analyzer (default oreslang-core).
+- --insert-mtd — insert optional mtd on bare class/actor methods; conflicts with --analyze.
+- --ok-to-mod-dirty-files, --ok-to-mod-untracked-files, --ok-to-mod-outside-git — explicit write-only safety overrides.
+- -h / --help, -V / --version.
+
+Modes are mutually exclusive; safety overrides require --write; --write and --analyze reject stdin; --stdout requires one filesystem file. The launcher registers format and alias fmt and dispatches to executable name atto-format. The formatter repository's current main Cargo binaries have historically been oresfmt and oreslang-format; the atto-format executable alias/package must be independently confirmed before claiming an installed component. This reference is not proof of launcher installation or compiler diagnostic parity.
+
+### atto env, atto venv, and atto develop
+
+The launcher dispatches env and its venv alias to atto-env; develop prepends the develop subcommand. The [atto-venv.rs README](https://github.com/atto-lang/atto-venv.rs/blob/main/README.md) documents the standalone command surface:
+
+    atto-env init [NAME]
+    atto-env create [NAME]
+    atto-env list
+    atto-env inspect [NAME]
+    atto-env status [NAME]
+    atto-env lock
+    atto-env verify-lock
+    atto-env exec -- ABSOLUTE_EXECUTABLE [ARGS...]
+    atto-env develop --command ABSOLUTE_EXECUTABLE [ARGS...]
+    atto-env plan BACKEND STACK_BYTES CONTINUATION_BYTES HEAP_BYTES
+    atto-env init-profile NAME BACKEND STACK_BYTES CONTINUATION_BYTES HEAP_BYTES
+    atto-env init-toolchain NAME BACKEND STACK_BYTES CONTINUATION_BYTES HEAP_BYTES VERSION SOURCE_COMMIT SHA256 HOST TARGET RUNTIME_ABI MEMORY_ABI
+    atto-env artifact import EXPECTED_SHA256 PATH
+    atto-env artifact verify EXPECTED_SHA256
+    atto-env sync --locked --offline
+    atto-env materialize --locked --offline
+    atto-env verify-materialized
+    atto-env doctor
+
+README also describes backend-request, check-backend-report PATH, and check-native-header as diagnostic/experimental commands; these metadata diagnostics do not authorize artifact launch. Schema-2/3 environments remain non-executable until a qualified enforcement adapter exists. Keep the aliases synchronized with launcher source; the standalone README's older alias wording predates the current parser.
+
+### atto debugger and atto debug
+
+atto debugger is the offline capture-analysis route to atto-debugger; documented example:
+
+    atto debugger summarize < capture.tsv
+
+atto debug is a separate delegated live-debug interface to atto-debug. Do not treat offline capture analysis as live attach, and do not infer that simulated runtime targets are production attach support. The component-owned option inventory for the full debug interface is incomplete; use installed atto debug --help when the component is present.
+
+### atto replay
+
+The current [atto-replay.rs README](https://github.com/atto-lang/atto-replay.rs/blob/main/README.md) documents saved-transcript comparison:
+
+    atto replay EXPECTED.tsv OBSERVED.tsv
+
+Each TSV row contains SEQUENCE, ACTOR, KIND, VALUE; sequence numbers start at zero and increase by one. Matching traces exit 0, divergence exits 1, invalid inputs exit 2. This compares saved traces; capturing runtime schedules and driving live replay remain future work.
+
+### atto analyze and atto profile
+
+Both are launcher-local preview routes. analyze dispatches to ores-analyze (ATTO_ANALYZE_CLI override); profile dispatches to atto-profiler (ATTO_PROFILER_CLI override). The launcher does not contain their option parsers and has no managed catalog entries for these previews. No complete stable option inventory was found in current launcher source; use component help when locally installed and do not invent options.
+
+## Historical and proposed commands — not registered in the current launcher
+
+The following names were suggested as possible project workflows or appear in separate component/roadmap discussions; they are not current top-level atto commands and no flags/options should be inferred for them:
+
+atto init, atto new, atto add, atto remove, atto update, atto clean, atto watch, atto package, atto publish, atto docs, atto install, atto upgrade, atto task, atto inspect, and atto targets.
+
+A subcommand such as atto index update does not imply a top-level atto update. Likewise, existence of a standalone repository/binary such as atto-package does not automatically register atto package.
 
 ## Recovered historical designs and active candidates — not current main support
 
