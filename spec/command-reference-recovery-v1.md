@@ -192,6 +192,14 @@ The delegated executable is atto-index. The current component README and src/mai
 
 The generic query tools accept --db PATH and --json where documented. Other documented options: --attoc, --jobs, --force, --source, --from, repeatable --avoid, --max, --mcp, --root, --auto-refresh, repeatable --attach NAME=DB, --allow-pr, --port, --base, --head, --pr, --repo, --remote, and --runtime. The default static database is .atto/index/static.sqlite; --db PATH overrides it. ATTOC is the compiler-selection environment fallback, and --attoc PATH overrides it. Update is currently file/unit-level incremental indexing, not a fully linked-package incremental compiler.
 
+The source usage text also exposes an operator-local error-flow family:
+
+    atto index error-flow query DB REQUEST.json
+    atto index error-flow publish-path DB REQUEST.json PATH.tsv
+    atto index error-flow publish DB UNIT PROFILE GENERATION PRIOR_GRAPH_OR_none SITES.tsv CALLS.tsv
+
+The implementation also contains publish-obligations and publish-sparse-obligations branches. Their complete wire schemas and stable public help are not yet reconciled; treat those branches as experimental/operator-local rather than a portable stable CLI contract.
+
 The source parser additionally recognizes value-taking keys such as --cache, --compiler-git-sha, and --depth; their exact public scope/default semantics require a component parser/help audit before being declared stable. Do not guess those defaults.
 
 ### atto coverage
